@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RP Lavar Louça</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#1e1e2e;
+  color:white;
+  text-align:center;
+}
+
+#login{
+  position:fixed;
+  inset:0;
+  background:#111;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+#login input, #login button{
+  padding:12px;
+  font-size:18px;
+  margin:5px;
+}
+
+/* RANK */
+#ranking{
+  position:fixed;
+  top:10px;
+  right:10px;
+  background:#000000aa;
+  padding:10px;
+  border-radius:10px;
+  width:210px;
+  font-size:14px;
+}
+
+/* PIA */
+#pia{
+  width:300px;
+  height:150px;
+  background:#777;
+  border-radius:0 0 70px 70px;
+  margin:130px auto 10px auto;
+  position:relative;
+  overflow:hidden;
+}
+#espuma{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:0%;
+  background:linear-gradient(#fff,#dff9ff);
+  transition:0.2s;
+}
+
+/* BARRA */
+.barra{
+  width:300px;
+  height:22px;
+  background:#444;
+  border-radius:11px;
+  margin:10px auto;
+  overflow:hidden;
+}
+#progresso{
+  height:100%;
+  width:0%;
+  background:#00c8ff;
+}
+
+/* STATUS */
+.status{
+  font-size:18px;
+  margin:5px;
+}
+
+button{
+  padding:14px 22px;
+  font-size:16px;
+  margin:6px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <h2>Digite seu nome</h2>
+  <input id="nomeInput" placeholder="Seu nome">
+  <button onclick="entrar()">Entrar</button>
+</div>
+
+<!-- RANK -->
+<div id="ranking">
+  <b>🏆 Ranking</b>
+  <div id="listaRank"></div>
+</div>
+
+<h3 id="nomeJogador"></h3>
+
+<!-- PIA -->
+<div id="pia">
+  <div id="espuma"></div>
+</div>
+
+<div class="status">Louça: <span id="louca"></span></div>
+
+<div class="barra">
+  <div id="progresso"></div>
+</div>
+
+<button onclick="lavar()">🫧 Lavar</button>
+
+<script>
+let nome="";
+let loucas=["Prato","Copo","Panela","Garfo","Faca"];
+let loucaAtual="";
+let progresso=0;
+
+let loucasLavadas=0;
+let nivel=1;
+
+/* LOGIN */
+function entrar(){
+  nome = nomeInput.value || "Jogador";
+  login.style.display="none";
+  nomeJogador.innerText="👤 "+nome;
+  novaLouca();
+  atualizar();
+  atualizarRank();
+}
+
+/* JOGO */
+function novaLouca(){
+  loucaAtual = loucas[Math.floor(Math.random()*loucas.length)];
+}
+
+function lavar(){
+  progresso += 20;
+  if(progresso > 100) progresso = 100;
+
+  document.getElementById("progresso").style.width = progresso+"%";
+  espuma.style.height = progresso+"%";
+
+  if(progresso >= 100){
+    progresso = 0;
+    espuma.style.height="0%";
+
+    loucasLavadas++;
+
+    if(loucasLavadas % 10 === 0){
+      nivel++; // ⬆ sobe a cada 10 louças
+    }
+
+    novaLouca();
+    salvar();
+    atualizarRank();
+  }
+  atualizar();
+}
+
+/* SALVAR */
+function salvar(){
+  let rank = JSON.parse(localStorage.getItem("ranking")) || {};
+  rank[nome] = nivel;
+  localStorage.setItem("ranking", JSON.stringify(rank));
+}
+
+/* RANK */
+function atualizarRank(){
+  let rank = JSON.parse(localStorage.getItem("ranking")) || {};
+  let lista = Object.entries(rank)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,3);
+
+  listaRank.innerHTML="";
+  lista.forEach((p,i)=>{
+    listaRank.innerHTML += `${i+1}º ${p[0]} – Nível ${p[1]}<br>`;
+  });
+}
+
+/* UPDATE */
+function atualizar(){
+  louca.innerText = loucaAtual;
+}
+</script>
+
+</body>
+</html>
